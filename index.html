@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Text To Speech with Lifelike AI Voices | mrdigital FlowSpeech</title>
+<meta name="description" content="AI text to speech studio with multi-speaker, emotion tags, OmniVoice and Gemini voice models.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23f5e216'/><text x='50' y='68' font-size='55' text-anchor='middle'>🎙</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0a0a;--panel:#141414;--panel2:#1b1b1b;--border:#2e2e2e;--yellow:#f5e216;--yellow2:#ffe94a;--text:#f2f2f2;--muted:#a8a8a8;--orange:#ff7a1a}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:"Courier New",ui-monospace,Menlo,Consolas,monospace;line-height:1.55}
+a{color:var(--yellow);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--yellow);border-radius:6px}::-webkit-scrollbar-track{background:#111}
+header{position:sticky;top:0;z-index:50;background:rgba(10,10,10,.96);border-bottom:1px solid #3a3a3a;display:flex;align-items:center;justify-content:space-between;padding:12px 20px}
+.iconbtn{background:none;border:none;color:var(--yellow);font-size:24px;line-height:1}
+.hright{display:flex;align-items:center;gap:18px;font-size:14px}
+.signin{background:none;border:none;color:var(--yellow);font-size:15px;font-weight:bold}
+.wrap{max-width:950px;margin:0 auto;padding:0 18px 60px}
+.hero{text-align:center;padding:56px 10px 34px}
+.hero h1{font-size:clamp(30px,5.4vw,52px);line-height:1.15;font-weight:900}
+.hero h1 .y{color:var(--yellow)}
+.hero p{color:var(--muted);max-width:760px;margin:20px auto 0;font-size:16px}
+.drawer{position:fixed;inset:0;z-index:80;display:none}
+.drawer.open{display:block}
+.drawer .dim{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+.drawer .side{position:absolute;left:0;top:0;bottom:0;width:320px;max-width:86vw;background:#101010;border-right:1px solid var(--border);padding:20px;overflow:auto}
+.logo{font-size:22px;font-weight:900;color:#fff}.logo span{color:var(--yellow)}
+.drawer h4{color:var(--muted);margin:22px 0 8px;font-size:13px;letter-spacing:2px}
+.drawer a{display:block;color:#eee;padding:9px 12px;border-radius:8px;font-size:15px}
+.drawer a.active{background:#2a2703;border-left:3px solid var(--yellow);color:var(--yellow)}
+.drawer a:hover{background:#1d1d1d}
+.langmenu{position:absolute;right:16px;top:56px;background:#161616;border:1px solid var(--border);border-radius:12px;padding:8px;display:none;z-index:60;min-width:190px}
+.langmenu.open{display:block}
+.langmenu button{display:block;width:100%;text-align:left;background:none;border:none;color:#eee;padding:8px 12px;border-radius:8px;font-size:14px}
+.langmenu button.sel{color:var(--yellow)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:#111;border:1px solid var(--border);border-bottom:none;color:#ddd;padding:13px 22px;border-radius:14px 14px 0 0;font-size:15px}
+.tab.active{color:var(--yellow);background:var(--panel);border-color:#4a4a4a;box-shadow:inset 0 2px 0 var(--yellow)}
+.tool{background:var(--panel);border:1px solid #4a4a4a;border-radius:0 16px 16px 16px;padding:20px}
+.toprow{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.voicepill{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:7px 18px 7px 8px;color:#fff;font-size:15px}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#cfe4ff,#fff3b0);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.voicepill small{display:block;color:var(--muted);font-size:12px;text-align:left}
+.presets{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.chip{background:#191919;border:1px solid var(--border);color:#eee;border-radius:999px;padding:7px 14px;font-size:13px}
+.chip.sel,.chip:hover{border-color:var(--yellow);color:var(--yellow)}
+.enginerow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.enginerow label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px;flex:1;min-width:180px}
+select,input[type=text],input[type=password]{background:#101010;border:1px solid var(--border);color:#fff;border-radius:10px;padding:11px 12px;font-family:inherit;font-size:14px;width:100%}
+textarea{width:100%;min-height:190px;background:#101010;border:1px solid var(--border);border-radius:14px;color:#fff;padding:18px;font-family:inherit;font-size:16px;line-height:1.7;resize:vertical}
+textarea:focus,select:focus,input:focus{outline:1px solid var(--yellow)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.cue{background:#1c1c1c;border:1px solid var(--border);color:#eee;border-radius:999px;padding:7px 13px;font-size:13px}
+.cue:hover{border-color:var(--yellow);color:var(--yellow)}
+.emotion{border-color:var(--orange);color:var(--orange);background:none;border-radius:999px;padding:7px 14px;font-size:13px}
+.count{margin-left:auto;color:var(--muted);font-size:13px}
+.generate{display:block;margin:18px 0 0 auto;background:var(--yellow);color:#111;border:none;border-radius:999px;padding:15px 34px;font-size:16px;font-weight:900}
+.generate:hover{background:var(--yellow2)}
+.generate:disabled{opacity:.5;cursor:wait}
+.status{margin-top:14px;color:var(--muted);font-size:13px;min-height:20px;white-space:pre-wrap}
+.status.err{color:#ff8a7a}
+.player{display:none;margin-top:16px;background:#101010;border:1px solid var(--border);border-radius:14px;padding:16px}
+.player.show{display:block}
+.player audio{width:100%}
+.dl{display:inline-block;margin-top:12px;background:none;border:1px solid var(--yellow);color:var(--yellow);border-radius:999px;padding:9px 20px;font-size:14px}
+.voicemenu{display:none;background:#121212;border:1px solid #444;border-radius:16px;padding:14px;margin-bottom:14px;max-height:420px;overflow:auto}
+.voicemenu.open{display:block}
+.vgroup{color:var(--yellow);font-size:12px;letter-spacing:2px;margin:16px 0 8px}
+.vrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:none;color:#eee;padding:9px 10px;border-radius:10px;font-size:15px}
+.vrow:hover{background:#1e1e1e}.vrow.sel{background:#2a2703;color:var(--yellow)}
+.vrow small{display:block;color:var(--muted);font-size:12px}
+.morepop{display:none;background:#121212;border:1px solid #444;border-radius:16px;padding:16px;margin-top:12px}
+.morepop.open{display:block}
+.morepop h5{color:var(--yellow);margin:12px 0 8px;font-size:12px;letter-spacing:2px}
+.speaker{background:#101010;border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.speaker textarea{min-height:100px}
+.addsp{width:100%;background:none;border:1.5px dashed #555;color:#eee;border-radius:14px;padding:16px;font-size:15px}
+.addsp:hover{border-color:var(--yellow);color:var(--yellow)}
+.drop{border:1.5px dashed #555;border-radius:16px;padding:52px 20px;text-align:center;color:var(--muted)}
+.drop.over{border-color:var(--yellow);color:var(--yellow)}
+section{padding:64px 0 8px}
+section h2{text-align:center;font-size:clamp(26px,4vw,38px);line-height:1.25}
+section h2 .y{color:var(--yellow)}
+.sub{text-align:center;color:var(--muted);max-width:720px;margin:16px auto 34px}
+.featrow{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin:34px 0}
+.featrow h3{font-size:22px;margin-bottom:10px}
+.featrow p{color:var(--muted)}
+.demo{background:linear-gradient(145deg,#1a1a1a,#0d0d0d);border:1px solid var(--border);border-radius:16px;min-height:210px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--muted);font-size:34px}
+.playbtn{width:64px;height:64px;border-radius:50%;background:var(--yellow);border:none;font-size:24px;color:#111}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{border:1px solid var(--border);border-radius:16px;padding:24px;background:#101010}
+.card .ic{font-size:26px;margin-bottom:12px}
+.card h3{font-size:18px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14px}
+.num{font-size:44px;color:var(--yellow);font-weight:900}
+.faq{border:1px solid var(--border);border-radius:14px;margin-bottom:10px;background:#101010}
+.faq button{width:100%;background:none;border:none;color:#fff;text-align:left;padding:18px;font-size:15px;display:flex;justify-content:space-between;gap:12px}
+.faq .ans{display:none;padding:0 18px 18px;color:var(--muted);font-size:14px}
+.faq.open .ans{display:block}
+.cta{margin-top:64px;border:1px solid #6b6205;background:#171603;border-radius:20px;padding:52px 24px;text-align:center}
+.cta h2{margin-bottom:12px}.cta p{color:var(--muted);margin-bottom:24px}
+footer{border-top:1px solid var(--border);margin-top:70px;padding:44px 20px 30px}
+.fgrid{max-width:950px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+footer p,footer a{color:var(--muted);font-size:14px}
+footer a{display:block;padding:4px 0}
+footer h4{margin-bottom:12px}
+.copy{max-width:950px;margin:30px auto 0;color:#777;font-size:13px;border-top:1px solid #222;padding-top:18px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:90;display:none;align-items:center;justify-content:center;padding:18px}
+.modal.open{display:flex}
+.mbox{background:#141414;border:1px solid #444;border-radius:18px;max-width:520px;width:100%;padding:26px}
+.mbox h3{margin-bottom:8px}.mbox p{color:var(--muted);font-size:13px;margin-bottom:14px}
+.mbox label{font-size:12px;color:var(--muted);display:block;margin:12px 0 5px}
+.hidden{display:none!important}
+@media(max-width:720px){.featrow,.grid2,.grid3,.fgrid{grid-template-columns:1fr}.tool{padding:14px}.generate{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <button class="iconbtn" id="burger" aria-label="Menu">☰</button>
+  <div class="hright">
+    <button class="iconbtn" id="langBtn" style="font-size:19px">🌐</button>
+    <span>Used: <b id="used">0</b> / 2,000</span>
+    <button class="signin" id="signBtn">Sign In</button>
+  </div>
+  <div class="langmenu" id="langMenu"></div>
+</header>
+
+<div class="drawer" id="drawer"><div class="dim" id="drawerDim"></div><div class="side">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div class="logo">🎙 Flow<span>Speech</span></div><button class="iconbtn" id="drawerX">✕</button></div>
+  <h4>CREATE</h4><div id="drawerTools"></div>
+  <h4>ACCOUNT</h4>
+  <a href="#faq">Pricing</a><a href="#tool">My Library</a><a href="#" id="drawerSign">Sign In</a>
+</div></div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Text to Speech with a <span class="y">Human-Like Voice</span></h1>
+    <p>An AI text-to-speech studio that understands context, pauses and emotion — single speaker, multi-speaker dialogue and instant document speech, in lifelike voices.</p>
+  </div>
+
+  <div id="tool">
+    <div class="tabs">
+      <button class="tab active" data-mode="single">👤 Single Speaker</button>
+      <button class="tab" data-mode="multi">👥 Multi Speaker</button>
+      <button class="tab" data-mode="instant">⚡ Instant Speech</button>
+    </div>
+    <div class="tool">
+      <div class="enginerow">
+        <label>Voice Engine
+          <select id="engine">
+            <option value="gemini">Gemini TTS — FlowSpeech model (API key)</option>
+            <option value="omnivoice">OmniVoice — k2-fsa GitHub model (600+ languages)</option>
+            <option value="edge" selected>Edge Neural — free, no key (incl. Bengali)</option>
+            <option value="kokoro">Kokoro-82M — AI model in your browser</option>
+            <option value="browser">Browser Voices — instant preview</option>
+          </select>
+        </label>
+        <label>Voice Model
+          <select id="model"></select>
+        </label>
+        <label>Language
+          <select id="language">
+            <option value="Auto">Auto detect</option><option value="Bengali">Bengali / বাংলা</option>
+            <option value="English" selected>English</option><option value="Hindi">Hindi</option>
+            <option value="Urdu">Urdu</option><option value="Arabic">Arabic</option>
+            <option value="Spanish">Spanish</option><option value="French">French</option>
+            <option value="German">German</option><option value="Japanese">Japanese</option>
+            <option value="Korean">Korean</option><option value="Chinese">Chinese</option>
+          </select>
+        </label>
+      </div>
+      <div id="engineNote" class="status" style="margin:0 0 12px"></div>
+
+      <!-- SINGLE -->
+      <div id="pane-single">
+        <div class="toprow">
+          <button class="voicepill" id="voicePill"></button>
+          <div class="presets">Try:
+            <button class="chip preset sel" data-p="story">📖 Story</button>
+            <button class="chip preset" data-p="game">🎮 Game</button>
+            <button class="chip preset" data-p="suspense">🌑 Suspense</button>
+            <button class="chip preset" data-p="memoir">🕯 Memoir</button>
+          </div>
+        </div>
+        <div class="voicemenu" id="voiceMenu">
+          <input type="text" id="voiceSearch" placeholder="Search voices…">
+          <div id="voiceList"></div>
+        </div>
+        <textarea id="script" maxlength="2000" placeholder="Type or paste your script here. Use emotion tags like [warmly], [whisper], [short pause]…"></textarea>
+        <div class="toolbar" id="cueBar"></div>
+        <div class="morepop" id="morePop"></div>
+        <button class="generate" id="genSingle">✨ Generate Speech</button>
+      </div>
+
+      <!-- MULTI -->
+      <div id="pane-multi" class="hidden">
+        <div class="toprow"><span style="color:var(--muted);font-size:13px">Each speaker gets their own voice. Add as many as you need.</span>
+          <div class="presets">Try:
+            <button class="chip mpreset sel" data-p="dialogue">💬 Dialogue</button>
+            <button class="chip mpreset" data-p="interview">🎤 Interview</button>
+            <button class="chip mpreset" data-p="podcast">🎙 Podcast</button>
+            <button class="chip mpreset" data-p="debate">⚖ Debate</button>
+          </div>
+        </div>
+        <div id="speakers"></div>
+        <button class="addsp" id="addSpeaker">+ Add Speaker</button>
+        <div class="toolbar"><span class="count" id="multiCount">0 / 2000</span></div>
+        <button class="generate" id="genMulti">✨ Generate Dialogue</button>
+      </div>
+
+      <!-- INSTANT -->
+      <div id="pane-instant" class="hidden">
+        <div class="toprow">
+          <button class="voicepill" id="voicePill2"></button>
+          <div class="presets">Try:
+            <button class="chip">📝 Quick Note</button><button class="chip">📢 Announcement</button>
+            <button class="chip">📱 Social Post</button><button class="chip">⏰ Reminder</button>
+          </div>
+        </div>
+        <div class="drop" id="drop">
+          <div style="font-size:44px">⬆️</div>
+          <p><b style="color:#fff">Drop your document here</b></p>
+          <p>PDF, DOCX, TXT, MD — converted to speech with MP3/WAV export</p><br>
+          <button class="chip" id="browseBtn">Browse Files</button>
+          <input type="file" id="fileInput" accept=".txt,.md,.pdf,.docx" class="hidden">
+        </div>
+        <textarea id="instantText" maxlength="2000" style="margin-top:14px;min-height:120px" placeholder="…or paste text here for instant speech"></textarea>
+        <div class="toolbar"><span class="count" id="instantCount">0 / 2000</span></div>
+        <button class="generate" id="genInstant">✨ Generate Instant Speech</button>
+      </div>
+
+      <div class="status" id="status"></div>
+      <div class="player" id="player">
+        <audio id="audio" controls></audio><br>
+        <a class="dl" id="download" download="flowspeech.mp3">⬇ Download Audio</a>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Context-Aware Voices with <span class="y">Precision Control</span></h2>
+    <p class="sub">The voice reads the meaning, not just the words — emotion, pauses and tone follow your script.</p>
+    <div id="features"></div>
+  </section>
+
+  <section>
+    <h2>Who is it <span class="y">for?</span></h2>
+    <p class="sub">Built for anyone who publishes with voice.</p>
+    <div class="grid2" id="usecases"></div>
+  </section>
+
+  <section>
+    <h2>Create Speech in <span class="y">3 Steps</span></h2>
+    <p class="sub">From script to finished audio in under a minute.</p>
+    <div class="grid3">
+      <div class="card"><div class="num">1</div><h3>Write your script</h3><p>Type, paste or upload your text — a story, a dialogue or a whole document.</p></div>
+      <div class="card"><div class="num">2</div><h3>Pick a voice &amp; tags</h3><p>Choose from 30 lifelike voices and add emotion, tone and pause tags.</p></div>
+      <div class="card"><div class="num">3</div><h3>Generate &amp; download</h3><p>Press generate, listen instantly and download studio-quality audio.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Production <span class="y">Features</span></h2>
+    <p class="sub">Everything a creator needs, in one studio.</p>
+    <div class="grid2" id="prodfeat"></div>
+  </section>
+
+  <section id="faq">
+    <h2>Frequently Asked <span class="y">Questions</span></h2>
+    <p class="sub">Answers about voices, engines, limits and downloads.</p>
+    <div id="faqList"></div>
+  </section>
+
+  <div class="cta">
+    <h2>Start Creating with <span class="y">Lifelike Voices</span></h2>
+    <p>Free to start — no credit card. Your first 2,000 characters are on us.</p>
+    <button class="generate" style="margin:0 auto" onclick="document.getElementById('tool').scrollIntoView({behavior:'smooth'})">Start Creating Free</button>
+  </div>
+</div>
+
+<footer>
+  <div class="fgrid">
+    <div><div class="logo">🎙 Flow<span>Speech</span></div>
+      <p style="margin-top:12px">mrdigital FlowSpeech — an AI voice studio with Gemini, OmniVoice, Edge Neural and Kokoro engines. Multi-speaker, emotion tags and document speech.</p></div>
+    <div><h4>Tools</h4><div id="footTools"></div></div>
+    <div><h4>Company</h4>
+      <a href="#faq">Contact Us</a><a href="#faq">Privacy Policy</a><a href="#faq">Terms of Service</a><a href="#faq">Refund Policy</a>
+      <a href="https://github.com/k2-fsa/OmniVoice" target="_blank" rel="noopener">OmniVoice on GitHub</a></div>
+  </div>
+  <div class="copy">© 2026 mrdigital FlowSpeech. All rights reserved.</div>
+</footer>
+
+<div class="modal" id="keyModal"><div class="mbox">
+  <h3>🔑 Sign In / API Keys</h3>
+  <p>Keys are stored only in your browser (localStorage) and sent directly to the provider — never to us.</p>
+  <label>Google Gemini API key (for the FlowSpeech Gemini voice model)</label>
+  <input type="password" id="geminiKey" placeholder="AIza…">
+  <p style="margin-top:6px">Free key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></p>
+  <label>Hugging Face token (optional — more OmniVoice quota)</label>
+  <input type="password" id="hfToken" placeholder="hf_…">
+  <div style="display:flex;gap:10px;margin-top:20px">
+    <button class="generate" id="saveKeys" style="margin:0">Save Keys</button>
+    <button class="chip" id="closeKeys">Close</button>
+  </div>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+/* ---------- voices: FlowSpeech/Gemini 30 + mapping to other engines ---------- */
+const GROUPS=[
+ ["Energetic & Upbeat",[["Puck","♂","Upbeat"],["Fenrir","♂","Excitable"],["Zephyr","♀","Bright"],["Laomedeia","♀","Upbeat"],["Sadachbia","♂","Lively"],["Sadaltager","♂","Knowledgeable"],["Autonoe","♀","Bright"],["Callirrhoe","♀","Easy-going"]]],
+ ["Professional & Clear",[["Charon","♂","Informative"],["Kore","♀","Firm"],["Orus","♂","Firm"],["Iapetus","♂","Clear"],["Rasalgethi","♂","Informative"],["Alnilam","♂","Firm"],["Schedar","♂","Even"],["Gacrux","♀","Mature"],["Algieba","♂","Smooth"],["Despina","♀","Smooth"]]],
+ ["Casual & Friendly",[["Aoede","♀","Breezy and light"],["Leda","♀","Youthful"],["Achird","♂","Friendly"],["Zubenelgenubi","♂","Casual"],["Vindemiatrix","♀","Gentle"],["Sulafat","♀","Warm"]]],
+ ["Expressive & Dramatic",[["Algenib","♂","Gravelly"],["Umbriel","♂","Easy-going"],["Enceladus","♂","Breathy"],["Achernar","♀","Soft"],["Pulcherrima","♀","Forward"],["Erinome","♀","Clear"]]]
+];
+const EDGE_F=["en-US-AriaNeural","en-US-JennyNeural","en-GB-SoniaNeural","en-US-AnaNeural","en-AU-NatashaNeural","en-IN-NeerjaNeural"];
+const EDGE_M=["en-US-GuyNeural","en-US-ChristopherNeural","en-GB-RyanNeural","en-US-EricNeural","en-AU-WilliamNeural","en-IN-PrabhatNeural"];
+const KOK_F=["af_heart","af_bella","af_nicole","af_sarah","bf_emma","bf_isabella"];
+const KOK_M=["am_michael","am_fenrir","am_puck","bm_george","bm_lewis","am_adam"];
+let fi=0,mi=0;const VOICES=[];
+GROUPS.forEach(([g,list])=>list.forEach(([name,sex,desc])=>{
+  const f=sex==="♀";
+  VOICES.push({name,sex,desc,group:g,edge:f?EDGE_F[fi%EDGE_F.length]:EDGE_M[mi%EDGE_M.length],
+    kokoro:f?KOK_F[fi%KOK_F.length]:KOK_M[mi%KOK_M.length],
+    gender:f?"Female / 女":"Male / 男",pitch:desc.match(/Gravelly|Firm|Mature/)?"Low Pitch / 低音调":desc.match(/Bright|Youthful|Breezy/)?"High Pitch / 高音调":"Moderate Pitch / 中音调"});
+  f?fi++:mi++;
+}));
+VOICES.push({name:"Nabanita",sex:"♀",desc:"Bengali (Bangladesh)",group:"Bengali",edge:"bn-BD-NabanitaNeural",kokoro:"af_heart",gender:"Female / 女",pitch:"Moderate Pitch / 中音调"});
+VOICES.push({name:"Pradeep",sex:"♂",desc:"Bengali (Bangladesh)",group:"Bengali",edge:"bn-BD-PradeepNeural",kokoro:"am_michael",gender:"Male / 男",pitch:"Moderate Pitch / 中音调"});
+VOICES.push({name:"Tanishaa",sex:"♀",desc:"Bengali (India)",group:"Bengali",edge:"bn-IN-TanishaaNeural",kokoro:"af_bella",gender:"Female / 女",pitch:"Moderate Pitch / 中音调"});
+VOICES.push({name:"Bashkar",sex:"♂",desc:"Bengali (India)",group:"Bengali",edge:"bn-IN-BashkarNeural",kokoro:"bm_george",gender:"Male / 男",pitch:"Low Pitch / 低音调"});
+let currentVoice=VOICES.find(v=>v.name==="Aoede");
+const MODELS={
+ gemini:[["gemini-2.5-flash-preview-tts","Gemini 2.5 Flash TTS"],["gemini-2.5-pro-preview-tts","Gemini 2.5 Pro TTS"]],
+ omnivoice:[["k2-fsa/OmniVoice","OmniVoice (k2-fsa, 600+ languages)"]],
+ edge:[["edge-neural","Microsoft Edge Neural"]],
+ kokoro:[["onnx-community/Kokoro-82M-v1.0-ONNX","Kokoro-82M ONNX (q8)"]],
+ browser:[["speechSynthesis","Device voices"]]
+};
+const NOTES={
+ gemini:"FlowSpeech-এর আসল মডেল: Google Gemini TTS — ৩০টা ভয়েস হুবহু, multi-speaker native। নিজের free Gemini API key লাগবে (Sign In বাটনে বসাও)।",
+ omnivoice:"OmniVoice (github.com/k2-fsa/OmniVoice) — voice design + ৬০০+ ভাষা, বাংলা সহ। Hugging Face GPU-তে চলে; free quota শেষ হলে HF token লাগতে পারে।",
+ edge:"Free engine, key লাগে না — বাংলা (Nabanita/Pradeep) সহ সব ভয়েস MP3 download হবে।",
+ kokoro:"Kokoro-82M AI মডেল তোমার browser-এই download হয়ে চলবে (~90MB, প্রথমবার সময় লাগবে)। English সেরা।",
+ browser:"Device-এর নিজের ভয়েসে instant preview — download হবে না।"
+};
+function fillModels(){$("model").innerHTML=MODELS[$("engine").value].map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  $("engineNote").textContent=NOTES[$("engine").value];}
+$("engine").onchange=fillModels;fillModels();
+
+/* ---------- drawer / language / keys ---------- */
+const TOOLS=["Text To Speech","ElevenLabs AI Voices","AI Voice Design","AI Voice Remixing","AI Voice Cloning","Multi Speaker Text To Speech","Text To Speech With Emotion","PDF to Speech","Text to MP3","AI Character Voice Generator","AI Sound Effect Generator","AI Voice Changer","AI Dubbing"];
+$("drawerTools").innerHTML=TOOLS.map((t,i)=>`<a href="#tool" class="${i==0?'active':''}">${t}</a>`).join("");
+$("footTools").innerHTML=TOOLS.map(t=>`<a href="#tool">${t}</a>`).join("");
+$("burger").onclick=()=>$("drawer").classList.add("open");
+$("drawerX").onclick=$("drawerDim").onclick=()=>$("drawer").classList.remove("open");
+document.querySelectorAll("#drawerTools a").forEach(a=>a.onclick=()=>$("drawer").classList.remove("open"));
+const LANGS=["English","Español","Français","Deutsch","Italiano","Português","日本語","한국어","中文","العربية","हिन्दी","Русский","Türkçe","Nederlands","Polski","Bahasa Indonesia","বাংলা"];
+$("langMenu").innerHTML=LANGS.map((l,i)=>`<button class="${i==0?'sel':''}">${l}</button>`).join("");
+$("langBtn").onclick=e=>{e.stopPropagation();$("langMenu").classList.toggle("open")};
+document.onclick=()=>$("langMenu").classList.remove("open");
+$("langMenu").querySelectorAll("button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#langMenu button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel")});
+const openKeys=()=>{$("geminiKey").value=localStorage.getItem("fs_gemini_key")||"";$("hfToken").value=localStorage.getItem("fs_hf_token")||"";$("keyModal").classList.add("open")};
+$("signBtn").onclick=openKeys;$("drawerSign").onclick=e=>{e.preventDefault();$("drawer").classList.remove("open");openKeys()};
+$("closeKeys").onclick=()=>$("keyModal").classList.remove("open");
+$("saveKeys").onclick=()=>{localStorage.setItem("fs_gemini_key",$("geminiKey").value.trim());localStorage.setItem("fs_hf_token",$("hfToken").value.trim());$("keyModal").classList.remove("open");setStatus("Keys saved in your browser ✔")};
+
+/* ---------- tabs / presets / cues ---------- */
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");
+  ["single","multi","instant"].forEach(m=>$("pane-"+m).classList.toggle("hidden",m!==t.dataset.mode));
+});
+const PRESETS={
+ story:"[warmly] The old lighthouse keeper climbed the spiral stairs one last time. [short pause] Below him, the sea was calm for the first time in forty years. [softly] \"It's time,\" he whispered, and lit the lamp for whoever might come next.",
+ game:"[excited] Player one, your quest begins now! [short pause] Cross the burning bridge, defeat the shadow knight, and claim the crystal of dawn. [dramatic] But beware — the dragon is already awake.",
+ suspense:"[whisper] She heard the footsteps again. [long pause] Slow. Deliberate. Stopping right outside her door. [fearful] She held her breath… and the handle began to turn.",
+ memoir:"[calm] I still remember my grandmother's kitchen in the winter of 1998. [short pause] The smell of ginger tea, the radio playing softly, and her voice telling stories I wish I had written down."
+};
+$("script").value=PRESETS.story;
+document.querySelectorAll(".preset").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".preset").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");
+  $("script").value=PRESETS[b.dataset.p];updateCounts();});
+const CUES=["Chuckle","Sigh","Short pause","Silence"];
+$("cueBar").innerHTML=CUES.map(c=>`<button class="cue" data-cue="${c.toLowerCase()}">${c}</button>`).join("")+
+ `<button class="cue" id="moreBtn">More ⌄</button>
+  <button class="cue" id="uploadBtn">⬆ Upload File</button>
+  <button class="emotion" id="emotionBtn">✦ Add Emotion Tags</button>
+  <span class="count" id="singleCount"></span>`;
+const MORE={"Vocal Cues":["Laughs","Chuckle","Giggle","Sigh","Gasp","Whisper","Shout","Clears throat","Cough","Sniff","Yawn","Hmm","Groan","Cry","Scream","Mumble"],
+ "Pauses":["Short pause","Long pause","Silence"],
+ "Voice Styles":["Narrator","Excited","Calm","Serious","Cheerful","Sad","Angry","Fearful","Sarcastic","Dramatic","Whispering","Shouting","Robot","Childlike","Elderly","British accent","American accent","Australian accent","Indian accent","Warmly","Softly"]};
+$("morePop").innerHTML=Object.entries(MORE).map(([g,items])=>`<h5>${g.toUpperCase()}</h5>`+items.map(i=>`<button class="cue" data-cue="${i.toLowerCase()}" style="margin:0 6px 8px 0">${i}</button>`).join("")).join("");
+function insertCue(cue,target){const ta=target||$("script");const s=ta.selectionStart||ta.value.length;
+  ta.value=ta.value.slice(0,s)+`[${cue}] `+ta.value.slice(s);ta.focus();updateCounts();}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cue]");if(b)insertCue(b.dataset.cue);});
+$("moreBtn").onclick=()=>$("morePop").classList.toggle("open");
+$("emotionBtn").onclick=()=>{const ta=$("script");if(!ta.value.trim())return;
+  ta.value="[warmly] "+ta.value.replace(/([.!?])\s+/g,"$1 [short pause] ");updateCounts();setStatus("Emotion tags added ✦");};
+$("uploadBtn").onclick=()=>$("fileInput").click();
+
+/* ---------- voice picker ---------- */
+function pillHTML(v){return `<span class="avatar">${v.sex==="♀"?"👩":"👨"}</span><span>${v.name} ${v.sex}<small>${v.desc}</small></span><span>⌄</span>`}
+function renderPills(){$("voicePill").innerHTML=pillHTML(currentVoice);$("voicePill2").innerHTML=pillHTML(currentVoice);}
+function renderVoices(filter=""){
+  const groups={};VOICES.filter(v=>(v.name+" "+v.desc).toLowerCase().includes(filter.toLowerCase()))
+    .forEach(v=>{(groups[v.group]=groups[v.group]||[]).push(v)});
+  $("voiceList").innerHTML=Object.entries(groups).map(([g,list])=>`<div class="vgroup">${g.toUpperCase()}</div>`+
+    list.map(v=>`<button class="vrow ${v.name===currentVoice.name?'sel':''}" data-voice="${v.name}">
+      <span class="avatar">${v.sex==="♀"?"👩":"👨"}</span><span>${v.name} ${v.sex}<small>${v.desc}</small></span></button>`).join("")).join("")||"<p style='color:var(--muted)'>No voices found</p>";
+  document.querySelectorAll("[data-voice]").forEach(b=>b.onclick=()=>{
+    currentVoice=VOICES.find(v=>v.name===b.dataset.voice);renderPills();renderVoices($("voiceSearch").value);
+    $("voiceMenu").classList.remove("open");
+    if(currentVoice.group==="Bengali")$("language").value="Bengali";});
+}
+$("voicePill").onclick=$("voicePill2").onclick=()=>{document.querySelector('[data-mode="single"]').click();$("voiceMenu").classList.toggle("open");renderVoices();};
+$("voiceSearch").oninput=e=>renderVoices(e.target.value);
+renderPills();
+
+/* ---------- multi speaker ---------- */
+let speakers=[];
+function addSpeaker(voiceName,text){
+  speakers.push({voice:VOICES.find(v=>v.name===voiceName)||VOICES[0],text:text||""});renderSpeakers();}
+function renderSpeakers(){
+  $("speakers").innerHTML=speakers.map((s,i)=>`<div class="speaker">
+    <div class="toprow"><b>Speaker ${i+1}</b>
+      <select data-spvoice="${i}" style="max-width:280px">${VOICES.map(v=>`<option ${v.name===s.voice.name?'selected':''}>${v.name}</option>`).join("")}</select>
+      <button class="iconbtn" data-spdel="${i}" style="font-size:17px">✕</button></div>
+    <textarea data-sptext="${i}" maxlength="2000" placeholder="Speaker ${i+1} dialogue…">${s.text}</textarea>
+    <div class="toolbar"><span class="count">${s.text.length} / 2000</span></div></div>`).join("");
+  document.querySelectorAll("[data-spvoice]").forEach(sel=>sel.onchange=()=>speakers[+sel.dataset.spvoice].voice=VOICES.find(v=>v.name===sel.value));
+  document.querySelectorAll("[data-sptext]").forEach(ta=>ta.oninput=()=>{speakers[+ta.dataset.sptext].text=ta.value;updateCounts();});
+  document.querySelectorAll("[data-spdel]").forEach(b=>b.onclick=()=>{if(speakers.length>1){speakers.splice(+b.dataset.spdel,1);renderSpeakers();updateCounts();}});
+  updateCounts();
+}
+$("addSpeaker").onclick=()=>addSpeaker(VOICES[speakers.length%VOICES.length].name,"");
+const MPRESETS={
+ dialogue:[["Kore","Did you hear that sound last night?"],["Puck","I did. [short pause] It came from the old house at the end of the road."]],
+ interview:[["Charon","Welcome to the show. Tell us, how did your journey begin?"],["Aoede","Honestly? [chuckle] With a broken microphone and a lot of courage."]],
+ podcast:[["Puck","Welcome back to the podcast, everyone!"],["Kore","Today we are talking about voices that sound truly human."]],
+ debate:[["Orus","Technology will replace every human voice within five years."],["Kore","I disagree. [firm] Emotion is something machines still cannot fake."]]
+};
+document.querySelectorAll(".mpreset").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".mpreset").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");
+  speakers=[];MPRESETS[b.dataset.p].forEach(([v,t])=>speakers.push({voice:VOICES.find(x=>x.name===v),text:t}));renderSpeakers();});
+MPRESETS.dialogue.forEach(([v,t])=>speakers.push({voice:VOICES.find(x=>x.name===v),text:t}));renderSpeakers();
+
+/* ---------- counts / status / player ---------- */
+function updateCounts(){
+  $("singleCount").textContent=$("script").value.length+" / 2000";
+  $("instantCount").textContent=$("instantText").value.length+" / 2000";
+  $("multiCount").textContent=speakers.reduce((a,s)=>a+s.text.length,0)+" / 2000";
+}
+$("script").oninput=$("instantText").oninput=updateCounts;updateCounts();
+function setStatus(msg,err){$("status").textContent=msg;$("status").className="status"+(err?" err":"");}
+function showAudio(blob,ext){
+  const url=URL.createObjectURL(blob);$("audio").src=url;
+  $("download").href=url;$("download").download="flowspeech."+ext;
+  $("player").classList.add("show");$("audio").play().catch(()=>{});
+  const used=(+localStorage.getItem("fs_used")||0);$("used").textContent=used.toLocaleString();
+}
+$("used").textContent=(+localStorage.getItem("fs_used")||0).toLocaleString();
+function addUsed(n){localStorage.setItem("fs_used",(+localStorage.getItem("fs_used")||0)+n);}
+
+/* ---------- audio helpers ---------- */
+function pcmToWav(base64,rate=24000){
+  const bin=atob(base64),len=bin.length,buf=new ArrayBuffer(44+len),v=new DataView(buf);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,"RIFF");v.setUint32(4,36+len,true);ws(8,"WAVEfmt ");v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);
+  v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+  ws(36,"data");v.setUint32(40,len,true);
+  for(let i=0;i<len;i++)v.setUint8(44+i,bin.charCodeAt(i));
+  return new Blob([buf],{type:"audio/wav"});
+}
+async function blobsToWav(blobs){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:24000});
+  const buffers=[];
+  for(const b of blobs){buffers.push(await ctx.decodeAudioData(await b.arrayBuffer()));}
+  const total=buffers.reduce((a,b)=>a+b.length,0),out=ctx.createBuffer(1,total,24000),ch=out.getChannelData(0);
+  let off=0;buffers.forEach(b=>{ch.set(b.getChannelData(0),off);off+=b.length;});
+  const len=total*2,buf=new ArrayBuffer(44+len),v=new DataView(buf);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,"RIFF");v.setUint32(4,36+len,true);ws(8,"WAVEfmt ");v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,len,true);
+  for(let i=0;i<total;i++){const s=Math.max(-1,Math.min(1,ch[i]));v.setInt16(44+i*2,s*32767,true);}
+  return new Blob([buf],{type:"audio/wav"});
+}
+const stripTags=t=>t.replace(/\[[^\]]+\]/g," ").replace(/\s+/g," ").trim();
+const escXml=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ---------- engine: Gemini (FlowSpeech model) ---------- */
+async function geminiTTS(parts){ // parts: [{speaker,voice,text}] 1 = single
+  const key=localStorage.getItem("fs_gemini_key");
+  if(!key){openKeys();throw new Error("Gemini API key লাগবে — Sign In-এ free key বসাও, অথবা Edge Neural engine বেছে নাও।");}
+  const model=$("model").value;
+  let prompt,speechConfig;
+  if(parts.length===1){
+    prompt=`Read the following script aloud with natural human emotion, following any [bracketed] direction tags for tone, pauses and vocal cues. Do not read the tags themselves.\n\n${parts[0].text}`;
+    speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:parts[0].voice.name}}};
+  }else{
+    prompt="Generate a natural multi-speaker conversation. Follow [bracketed] direction tags, do not read them aloud.\n\n"+
+      parts.map(p=>`${p.speaker}: ${p.text}`).join("\n");
+    speechConfig={multiSpeakerVoiceConfig:{speakerVoiceConfigs:parts.map(p=>({speaker:p.speaker,voiceConfig:{prebuiltVoiceConfig:{voiceName:p.voice.name}}}))}};
+  }
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],
+      generationConfig:{responseModalities:["AUDIO"],speechConfig}})});
+  const d=await r.json();
+  if(!r.ok)throw new Error("Gemini: "+(d.error?.message||r.status));
+  const inline=d.candidates?.[0]?.content?.parts?.find(p=>p.inlineData)?.inlineData;
+  if(!inline)throw new Error("Gemini কোনো audio ফেরত দেয়নি — text ছোট করে আবার চেষ্টা করো।");
+  const rate=+(inline.mimeType.match(/rate=(\d+)/)?.[1]||24000);
+  return {blob:pcmToWav(inline.data,rate),ext:"wav"};
+}
+
+/* ---------- engine: OmniVoice via HF Space ---------- */
+async function omniTTS(text,voice){
+  const base="https://k2-fsa-omnivoice.hf.space/gradio_api";
+  const lang=$("language").value;
+  const data=[stripTags(text),lang,32,2.0,true,1.0,null,true,true,voice.gender,"Young Adult / 青年",voice.pitch,"Auto","Auto","Auto"];
+  const headers={"Content-Type":"application/json"};
+  const tok=localStorage.getItem("fs_hf_token");if(tok)headers["Authorization"]="Bearer "+tok;
+  const session=Math.random().toString(36).slice(2,12);
+  const jr=await fetch(base+"/queue/join",{method:"POST",headers,body:JSON.stringify({data,fn_index:1,session_hash:session})});
+  if(!jr.ok)throw new Error("OmniVoice queue error "+jr.status);
+  const {event_id}=await jr.json();
+  const resp=await fetch(base+"/queue/data?session_hash="+session,{headers:tok?{Authorization:"Bearer "+tok}:{}});
+  const reader=resp.body.getReader(),dec=new TextDecoder();let buf="";
+  while(true){
+    const {done,value}=await reader.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    const lines=buf.split("\n");buf=lines.pop();
+    for(const line of lines){
+      if(!line.startsWith("data:"))continue;
+      const msg=JSON.parse(line.slice(5));
+      if(msg.event_id!==event_id)continue;
+      if(msg.msg==="estimation")setStatus(`OmniVoice queue: position ${msg.rank+1}…`);
+      if(msg.msg==="process_starts")setStatus("OmniVoice model generating on GPU…");
+      if(msg.msg==="process_completed"){
+        if(!msg.success)throw new Error("OmniVoice: "+(msg.output?.error||"failed")+" — HF token বসালে quota বাড়বে (Sign In)।");
+        const out=msg.output.data[0];
+        const url=out.url||("https://k2-fsa-omnivoice.hf.space/gradio_api/file="+out.path);
+        const ab=await (await fetch(url)).blob();
+        return {blob:ab,ext:"wav"};
+      }
+    }
+  }
+  throw new Error("OmniVoice connection ended without audio.");
+}
+
+/* ---------- engine: Edge Neural (free) ---------- */
+async function sha256hex(s){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();}
+async function edgeTTS(text,voice){
+  const TRUSTED="6A5AA1D4EAFF4E9FB37E23D68491D6F4";
+  let ticks=Math.floor(Date.now()/1000)+11644473600;ticks-=ticks%300;
+  const gec=await sha256hex((ticks*10000000).toString()+TRUSTED);
+  const id=crypto.randomUUID().replace(/-/g,"");
+  const lang=voice.edge.split("-").slice(0,2).join("-");
+  const chunks=[];let clean=stripTags(text);
+  while(clean.length>900){let cut=clean.lastIndexOf(". ",900);if(cut<200)cut=900;chunks.push(clean.slice(0,cut+1));clean=clean.slice(cut+1).trim();}
+  if(clean)chunks.push(clean);
+  const blobs=[];
+  for(const chunk of chunks){
+    blobs.push(await new Promise((resolve,reject)=>{
+      const ws=new WebSocket(`wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=${TRUSTED}&Sec-MS-GEC=${gec}&Sec-MS-GEC-Version=1-130.0.2849.68&ConnectionId=${id}`);
+      ws.binaryType="arraybuffer";const parts=[];let settled=false;
+      const to=setTimeout(()=>{if(!settled){settled=true;ws.close();reject(new Error("Edge engine timeout — আবার চেষ্টা করো।"))}},60000);
+      ws.onopen=()=>{
+        const ts=new Date().toISOString();
+        ws.send(`X-Timestamp:${ts}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}`);
+        ws.send(`X-RequestId:${id}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${ts}Z\r\nPath:ssml\r\n\r\n<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${lang}'><voice name='${voice.edge}'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>${escXml(chunk)}</prosody></voice></speak>`);
+      };
+      ws.onmessage=ev=>{
+        if(typeof ev.data==="string"){if(ev.data.includes("turn.end")&&!settled){settled=true;clearTimeout(to);ws.close();
+          parts.length?resolve(new Blob(parts,{type:"audio/mpeg"})):reject(new Error("Edge engine কোনো audio দেয়নি।"));}}
+        else{const d=new DataView(ev.data);const hl=d.getUint16(0);
+          const head=new TextDecoder().decode(new Uint8Array(ev.data,2,hl));
+          if(head.includes("Path:audio"))parts.push(new Uint8Array(ev.data,2+hl));}
+      };
+      ws.onerror=()=>{if(!settled){settled=true;clearTimeout(to);reject(new Error("Edge engine connection failed — internet check করে আবার চেষ্টা করো, অথবা অন্য engine বেছে নাও।"));}};
+    }));
+  }
+  return {blob:new Blob(blobs,{type:"audio/mpeg"}),ext:"mp3"};
+}
+
+/* ---------- engine: Kokoro in-browser model ---------- */
+let kokoroModel=null;
+async function kokoroTTS(text,voice){
+  if(!kokoroModel){
+    setStatus("Kokoro-82M model download হচ্ছে (~90MB, প্রথমবারই)…");
+    const {KokoroTTS}=await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js");
+    kokoroModel=await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm"});
+  }
+  setStatus("Kokoro generating…");
+  const audio=await kokoroModel.generate(stripTags(text),{voice:voice.kokoro});
+  return {blob:audio.toBlob(),ext:"wav"};
+}
+
+/* ---------- engine: browser voices ---------- */
+function browserTTS(text,voice){
+  return new Promise((resolve,reject)=>{
+    const u=new SpeechSynthesisUtterance(stripTags(text));
+    const vs=speechSynthesis.getVoices();
+    u.voice=vs.find(v=>v.lang.startsWith($("language").value==="Bengali"?"bn":"en")&&
+      (voice.sex==="♀"?/female|zira|aria|jenny|nabanita/i.test(v.name):/male|david|guy|pradeep/i.test(v.name)))||
+      vs.find(v=>v.lang.startsWith($("language").value==="Bengali"?"bn":"en"))||vs[0];
+    u.onend=()=>resolve(null);u.onerror=e=>reject(new Error("Browser voice error: "+e.error));
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  });
+}
+
+/* ---------- generate orchestration ---------- */
+async function generate(parts,btn){
+  const engine=$("engine").value;
+  const total=parts.reduce((a,p)=>a+p.text.length,0);
+  if(!parts.some(p=>p.text.trim())){setStatus("আগে কিছু text লেখো।",true);return;}
+  btn.disabled=true;const old=btn.textContent;btn.textContent="⏳ Generating…";
+  try{
+    let result;
+    if(engine==="gemini"){setStatus("Gemini TTS model generating…");result=await geminiTTS(parts);}
+    else if(engine==="browser"){setStatus("Playing with browser voice…");
+      for(const p of parts)await browserTTS(p.text,p.voice);
+      setStatus("Done ✔ (browser preview — download-এর জন্য Edge/Gemini/OmniVoice engine নাও)");addUsed(total);return;}
+    else{
+      const blobs=[];let ext="mp3";
+      for(let i=0;i<parts.length;i++){
+        if(parts.length>1)setStatus(`Generating speaker ${i+1}/${parts.length} (${parts[i].voice.name})…`);
+        const r=engine==="omnivoice"?await omniTTS(parts[i].text,parts[i].voice)
+              :engine==="kokoro"?await kokoroTTS(parts[i].text,parts[i].voice)
+              :await edgeTTS(parts[i].text,parts[i].voice);
+        blobs.push(r.blob);ext=r.ext;
+      }
+      result=blobs.length===1?{blob:blobs[0],ext}:{blob:await blobsToWav(blobs),ext:"wav"};
+    }
+    addUsed(total);showAudio(result.blob,result.ext);
+    setStatus(`Done ✔ ${engine} engine • ${parts.map(p=>p.voice.name).join(" + ")} • download ready`);
+  }catch(e){setStatus(e.message,true);}
+  btn.disabled=false;btn.textContent=old;
+}
+$("genSingle").onclick=()=>generate([{speaker:"Speaker 1",voice:currentVoice,text:$("script").value}],$("genSingle"));
+$("genMulti").onclick=()=>generate(speakers.map((s,i)=>({speaker:"Speaker "+(i+1),voice:s.voice,text:s.text})),$("genMulti"));
+$("genInstant").onclick=()=>generate([{speaker:"Speaker 1",voice:currentVoice,text:$("instantText").value}],$("genInstant"));
+
+/* ---------- file upload / instant ---------- */
+async function readFile(file){
+  const name=file.name.toLowerCase();
+  if(name.endsWith(".txt")||name.endsWith(".md"))return await file.text();
+  if(name.endsWith(".pdf")){
+    setStatus("PDF পড়ছি…");
+    const pdfjs=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs";
+    const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;let out="";
+    for(let i=1;i<=Math.min(pdf.numPages,20);i++){const pg=await pdf.getPage(i);
+      const tc=await pg.getTextContent();out+=tc.items.map(it=>it.str).join(" ")+"\n";}
+    return out;
+  }
+  if(name.endsWith(".docx")){
+    setStatus("DOCX পড়ছি…");
+    await new Promise((res,rej)=>{const s=document.createElement("script");
+      s.src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+    const r=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});return r.value;
+  }
+  throw new Error("শুধু PDF, DOCX, TXT, MD ফাইল চলবে।");
+}
+$("browseBtn").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const text=(await readFile(f)).slice(0,2000);
+    document.querySelector('[data-mode="instant"]').click();
+    $("instantText").value=text;updateCounts();setStatus(`"${f.name}" loaded ✔ Generate চাপো।`);
+  }catch(err){setStatus(err.message,true);}
+};
+const drop=$("drop");
+["dragover","dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();
+  drop.classList.toggle("over",ev==="dragover");
+  if(ev==="drop"&&e.dataTransfer.files[0]){$("fileInput").files=e.dataTransfer.files;$("fileInput").dispatchEvent(new Event("change"));}}));
+
+/* ---------- below-fold content ---------- */
+const FEATURES=[
+ ["🎭","Context-aware emotion","The model reads the scene — a whisper stays a whisper, excitement rises on its own. Direction tags give you the final say."],
+ ["🏷","Custom emotion & accent tags","Drop [warmly], [sarcastic] or [british accent] anywhere in the script and the voice follows instantly."],
+ ["⏸","Precise pause control","[short pause], [long pause] and [silence] place breathing room exactly where the story needs it."],
+ ["✦","Auto emotion marking","One click adds emotion tags across your whole script, ready to fine-tune line by line."],
+ ["👥","Multi-speaker auto matching","Paste a dialogue, give each speaker a voice, and generate a full conversation in one pass."]];
+$("features").innerHTML=FEATURES.map(([ic,t,p],i)=>`<div class="featrow">
+  ${i%2?`<div class="demo">${ic}<button class="playbtn" onclick="document.getElementById('tool').scrollIntoView({behavior:'smooth'})">▶</button></div>`:""}
+  <div><h3>${t}</h3><p>${p}</p></div>
+  ${i%2?"":`<div class="demo">${ic}<button class="playbtn" onclick="document.getElementById('tool').scrollIntoView({behavior:'smooth'})">▶</button></div>`}
+ </div>`).join("");
+const USECASES=[["🎬","Video creators & YouTubers","Narration, dubbing and character voices for every upload."],
+ ["🎙","Podcasters","Multi-speaker episodes without booking a studio."],
+ ["📚","Audiobook authors","Chapter-length narration in a consistent, warm voice."],
+ ["🎓","Educators","Lessons and document reading in 600+ languages with OmniVoice."],
+ ["🎮","Game developers","NPC dialogue, cutscenes and character voices on demand."],
+ ["📱","Social creators","Hooks, announcements and voiceovers for short-form video."]];
+$("usecases").innerHTML=USECASES.map(([ic,t,p])=>`<div class="card"><div class="ic">${ic}</div><h3>${t}</h3><p>${p}</p></div>`).join("");
+const PROD=[["👥","Single, Multi & Instant modes","One voice, a full cast, or a document read aloud — same studio."],
+ ["📜","Long-form generation","Scripts up to 2,000 characters per generation, chunked automatically."],
+ ["📄","Document reading","PDF, DOCX, TXT and MD dropped straight into speech."],
+ ["🎭","Emotion & pause control","Vocal cues, styles and pauses as simple bracket tags."],
+ ["💼","Commercial-ready output","Clean MP3/WAV downloads for videos, ads and products."],
+ ["⚡","Free to start","No credit card — Edge Neural engine works instantly, free."]];
+$("prodfeat").innerHTML=PROD.map(([ic,t,p])=>`<div class="card"><div class="ic">${ic}</div><h3>${t}</h3><p>${p}</p></div>`).join("");
+const FAQ=[["What is mrdigital FlowSpeech?","A text-to-speech studio modelled on FlowSpeech, powered by four engines: Google Gemini TTS (the original FlowSpeech voices), OmniVoice from k2-fsa on GitHub, free Edge Neural, and Kokoro-82M running in your browser."],
+ ["Is it free?","Yes. The Edge Neural engine needs no key and no payment. Gemini needs your own free Google API key; OmniVoice runs on a free Hugging Face GPU quota."],
+ ["Which model does FlowSpeech use?","FlowSpeech's voices (Aoede, Puck, Kore…) are Google Gemini TTS voices. Choose the Gemini engine and add your free API key to use the exact same model and voices."],
+ ["What is OmniVoice?","An open-source voice model from k2-fsa (github.com/k2-fsa/OmniVoice) supporting 600+ languages with voice design and cloning. Here it runs through its official Hugging Face Space."],
+ ["Can I use multiple speakers?","Yes — Multi Speaker mode gives every speaker their own voice and merges the dialogue into one audio file. With Gemini it is native multi-speaker generation."],
+ ["How do emotion tags work?","Write tags like [warmly], [whisper], [chuckle] or [short pause] inside your script. Gemini and OmniVoice follow them; other engines skip them cleanly."],
+ ["Does it support Bengali?","Yes. Edge Neural has Bangladeshi voices (Nabanita, Pradeep), OmniVoice supports Bengali among 600+ languages, and Gemini speaks Bengali too."],
+ ["What files can I upload?","PDF, DOCX, TXT and MD in Instant Speech mode — the text is extracted and read aloud."],
+ ["Can I download the audio?","Yes — MP3 from Edge Neural, WAV from Gemini, OmniVoice and Kokoro, ready for video editing."],
+ ["Where are my API keys stored?","Only in your own browser's localStorage. They are sent directly to Google/Hugging Face, never to any server of ours — this site is fully static."]];
+$("faqList").innerHTML=FAQ.map(([q,a])=>`<div class="faq"><button>${q}<span>⌄</span></button><div class="ans">${a}</div></div>`).join("");
+document.querySelectorAll(".faq button").forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("open"));
+</script>
+</body>
+</html>
