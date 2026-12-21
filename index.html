@@ -154,7 +154,8 @@ footer h4{margin-bottom:12px}
           <select id="engine">
             <option value="gemini">Gemini TTS — FlowSpeech model (API key)</option>
             <option value="omnivoice">OmniVoice — k2-fsa GitHub model (600+ languages)</option>
-            <option value="edge" selected>Edge Neural — free, no key (incl. Bengali)</option>
+            <option value="google" selected>Google Free — no key (incl. Bengali)</option>
+            <option value="edge">Edge Neural — free, no key (incl. Bengali)</option>
             <option value="kokoro">Kokoro-82M — AI model in your browser</option>
             <option value="browser">Browser Voices — instant preview</option>
           </select>
@@ -337,6 +338,7 @@ let currentVoice=VOICES.find(v=>v.name==="Aoede");
 const MODELS={
  gemini:[["gemini-2.5-flash-preview-tts","Gemini 2.5 Flash TTS"],["gemini-2.5-pro-preview-tts","Gemini 2.5 Pro TTS"]],
  omnivoice:[["k2-fsa/OmniVoice","OmniVoice (k2-fsa, 600+ languages)"]],
+ google:[["google-translate-tts","Google Translate TTS"]],
  edge:[["edge-neural","Microsoft Edge Neural"]],
  kokoro:[["onnx-community/Kokoro-82M-v1.0-ONNX","Kokoro-82M ONNX (q8)"]],
  browser:[["speechSynthesis","Device voices"]]
@@ -344,6 +346,7 @@ const MODELS={
 const NOTES={
  gemini:"FlowSpeech-এর আসল মডেল: Google Gemini TTS — ৩০টা ভয়েস হুবহু, multi-speaker native। নিজের free Gemini API key লাগবে (Sign In বাটনে বসাও)।",
  omnivoice:"OmniVoice (github.com/k2-fsa/OmniVoice) — voice design + ৬০০+ ভাষা, বাংলা সহ। Hugging Face GPU-তে চলে; free quota শেষ হলে HF token লাগতে পারে।",
+ google:"Free engine, key লাগে না — বাংলা সহ সব ভাষা চলবে, play + MP3 download।",
  edge:"Free engine, key লাগে না — বাংলা (Nabanita/Pradeep) সহ সব ভয়েস MP3 download হবে।",
  kokoro:"Kokoro-82M AI মডেল তোমার browser-এই download হয়ে চলবে (~90MB, প্রথমবার সময় লাগবে)। English সেরা।",
  browser:"Device-এর নিজের ভয়েসে instant preview — download হবে না।"
@@ -590,6 +593,37 @@ async function edgeTTS(text,voice){
   return {blob:new Blob(blobs,{type:"audio/mpeg"}),ext:"mp3"};
 }
 
+
+/* ---------- engine: Google free TTS ---------- */
+function googleChunks(text){
+  const clean=stripTags(text),out=[];let rest=clean;
+  while(rest.length>180){let cut=Math.max(rest.lastIndexOf(". ",180),rest.lastIndexOf("। ",180),rest.lastIndexOf(", ",180));
+    if(cut<60)cut=rest.lastIndexOf(" ",180);if(cut<60)cut=180;
+    out.push(rest.slice(0,cut+1).trim());rest=rest.slice(cut+1).trim();}
+  if(rest)out.push(rest);return out;
+}
+function googleUrl(chunk,voice){
+  const tl=voice.group==="Bengali"||$("language").value==="Bengali"?"bn":
+    {Hindi:"hi",Urdu:"ur",Arabic:"ar",Spanish:"es",French:"fr",German:"de",Japanese:"ja",Korean:"ko",Chinese:"zh-CN"}[$("language").value]||"en";
+  return `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(chunk)}`;
+}
+async function googlePlay(parts){
+  const queue=[];
+  parts.forEach(p=>googleChunks(p.text).forEach(c=>queue.push(googleUrl(c,p.voice))));
+  if(!queue.length)throw new Error("আগে কিছু text লেখো।");
+  const audio=$("audio");$("player").classList.add("show");
+  $("download").href=queue[0];$("download").removeAttribute("download");$("download").target="_blank";
+  $("download").textContent=queue.length>1?`⬇ Download MP3 (part 1/${queue.length})`:"⬇ Download MP3";
+  let i=0;
+  await new Promise((resolve,reject)=>{
+    const next=()=>{if(i>=queue.length)return resolve();
+      audio.src=queue[i++];audio.play().catch(reject);};
+    audio.onended=next;audio.onerror=()=>reject(new Error("Google engine audio load হয়নি — আবার চেষ্টা করো।"));
+    next();
+  });
+  audio.onended=null;
+}
+
 /* ---------- engine: Kokoro in-browser model ---------- */
 let kokoroModel=null;
 async function kokoroTTS(text,voice){
@@ -625,6 +659,8 @@ async function generate(parts,btn){
   try{
     let result;
     if(engine==="gemini"){setStatus("Gemini TTS model generating…");result=await geminiTTS(parts);}
+    else if(engine==="google"){setStatus("Google engine playing…");await googlePlay(parts);
+      setStatus("Done ✔ Google engine • "+parts.map(p=>p.voice.name).join(" + "));addUsed(total);btn.disabled=false;btn.textContent=old;return;}
     else if(engine==="browser"){setStatus("Playing with browser voice…");
       for(const p of parts)await browserTTS(p.text,p.voice);
       setStatus("Done ✔ (browser preview — download-এর জন্য Edge/Gemini/OmniVoice engine নাও)");addUsed(total);return;}
