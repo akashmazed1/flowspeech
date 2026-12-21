@@ -154,9 +154,9 @@ footer h4{margin-bottom:12px}
           <select id="engine">
             <option value="gemini">Gemini TTS — FlowSpeech model (API key)</option>
             <option value="omnivoice">OmniVoice — k2-fsa GitHub model (600+ languages)</option>
-            <option value="google" selected>Google Free — no key (incl. Bengali)</option>
+            <option value="google">Google Free — no key (incl. Bengali)</option>
             <option value="edge">Edge Neural — free, no key (incl. Bengali)</option>
-            <option value="kokoro">Kokoro-82M — AI model in your browser</option>
+            <option value="kokoro" selected>Kokoro-82M — AI model in your browser</option>
             <option value="browser">Browser Voices — instant preview</option>
           </select>
         </label>
@@ -348,7 +348,7 @@ const NOTES={
  omnivoice:"OmniVoice (github.com/k2-fsa/OmniVoice) — voice design + ৬০০+ ভাষা, বাংলা সহ। Hugging Face GPU-তে চলে; free quota শেষ হলে HF token লাগতে পারে।",
  google:"Free engine, key লাগে না — বাংলা সহ সব ভাষা চলবে, play + MP3 download।",
  edge:"Free engine, key লাগে না — বাংলা (Nabanita/Pradeep) সহ সব ভয়েস MP3 download হবে।",
- kokoro:"Kokoro-82M AI মডেল তোমার browser-এই download হয়ে চলবে (~90MB, প্রথমবার সময় লাগবে)। English সেরা।",
+ kokoro:"Kokoro-82M AI মডেল তোমার browser-এই চলবে — প্রথমবার ~90MB download, তারপর cache। English সেরা; বাংলার জন্য OmniVoice/Gemini নাও।",
  browser:"Device-এর নিজের ভয়েসে instant preview — download হবে না।"
 };
 function fillModels(){$("model").innerHTML=MODELS[$("engine").value].map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
